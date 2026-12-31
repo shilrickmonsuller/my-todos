@@ -6,10 +6,12 @@ A to-do list that syncs across devices with a Google account. It works offline a
 
 - Google account sign-in with live syncing (Firebase Authentication and Cloud Firestore)
 - Works without an account too, and can move those tasks into an account later
-- Today, Upcoming, All, Calendar and Done views, with a daily progress bar
+- Home with a week strip, daily progress ring and ongoing tasks
+- Task lists, month calendar, and an overview with activity and category progress
+- Routines, start and end times, and people labels
 - Due dates and times, repeats, priorities, categories, subtasks, notes and links
 - Search, filters, sorting, undo, trash, backup and restore
-- Offline use, installable app, light and dark themes, keyboard shortcuts
+- Offline use, installable app, keyboard shortcuts
 - Sign out, and delete account with all its data
 
 ## Set it up

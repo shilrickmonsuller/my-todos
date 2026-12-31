@@ -6,13 +6,14 @@ service cloud.firestore {
 
     function goodTask(t) {
       return t.keys().hasOnly(['title', 'category', 'due', 'time', 'repeat', 'anchor', 'pri', 'note',
-          'subs', 'links', 'done', 'doneAt', 'created', 'trash'])
+          'subs', 'links', 'done', 'doneAt', 'created', 'trash', 'end', 'going', 'people'])
         && t.title is string && t.title.size() > 0 && t.title.size() <= 300
         && t.category is string && t.category.size() <= 40
         && t.note is string && t.note.size() <= 5000
         && t.subs is list && t.subs.size() <= 101
         && t.links is list && t.links.size() <= 31
-        && t.done is bool;
+        && t.done is bool
+        && t.get('people', []) is list && t.get('people', []).size() <= 10;
     }
 
     match /users/{uid}/tasks/{taskId} {
