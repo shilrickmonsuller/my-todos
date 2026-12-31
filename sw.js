@@ -1,5 +1,5 @@
 // Change the number when you upload a new version, so installed copies update.
-const CACHE = "my-todos-v10";
+const CACHE = "my-todos-v11";
 const ASSETS = ["./", "index.html", "config.js", "manifest.webmanifest", "privacy.html",
   "vendor/firebase-app-compat.js", "vendor/firebase-auth-compat.js", "vendor/firebase-firestore-compat.js",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
