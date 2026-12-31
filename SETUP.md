@@ -42,7 +42,7 @@ These four values are meant to be public. The security rules protect the data.
 ## 6. Try it
 
 1. Wait a minute, then open the app and click **Continue with Google**.
-2. Add a task. Open your account at the top: it should say "All changes are saved to your account."
+2. Add a task. Open your account at the top: it should say "All changes are saved to your account"
 3. Sign in with the same Google account on your phone. The task should be there.
 4. Sign in with a different Google account. That list should be empty.
 

@@ -34,6 +34,7 @@ h1{font-size:clamp(32px,6vw,44px);line-height:1.05;font-weight:800;margin:0}
 #add .a{grid-column:1/-1;display:flex;gap:8px}#add .a button{background:#ffb400;color:#111;flex:none;height:46px;padding:0 20px}
 #add input,#add select{border-color:transparent}#add select{padding:0 6px 0 10px}
 #q-date{grid-column:1/-1}#more{grid-column:1/-1;justify-self:start;padding:0 4px;margin-left:-4px;text-decoration:underline;font-weight:400}
+#solo{background:#ffb400;color:#111;font-size:15px}#solo .in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:4px}#solo button{text-decoration:underline;flex:none}
 #note{background:var(--tint);padding:10px 0;font-size:15px}
 </style>
 <header><div class="in"><div class="hd"><div><h1>My to-dos</h1><p id="date"></p></div><div class="btns"><button id="acct"><i id="dot" hidden></i><span id="acct-t">Sign in</span></button><button id="menu">Menu</button></div></div>
@@ -43,6 +44,7 @@ h1{font-size:clamp(32px,6vw,44px);line-height:1.05;font-weight:800;margin:0}
 <select id="q-cat" aria-label="Category"></select>
 <select id="q-pri" aria-label="Priority"><option value="0">Priority</option><option value="3">High</option><option value="2">Medium</option><option value="1">Low</option></select>
 <input id="q-date" type="date" aria-label="Due date" hidden><button type="button" id="more">Add with time, repeat, subtasks or links</button></form></div></header>
+<div id="solo" hidden><div class="in"><span>Not signed in. Tasks here stay in this browser only.</span><button id="solo-b">Sign in</button></div></div>
 <div id="note" hidden><div class="in">This is a draft with sample tasks. Try anything: changes here are not saved, and your real list is untouched.</div></div>
 <style>
 nav{display:flex;padding-top:10px;border-bottom:1px solid var(--line)}
@@ -134,7 +136,7 @@ const DEMO=false,CFG=window.TODO_CONFIG?.firebase||{},CAN=!!(CFG.apiKey&&CFG.pro
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const base=['Job applications','Client outreach','GHL practice','My apps','Work','Personal'],pal=['#0a5cff','#e6261f','#00a05a','#ffb400','#8a4fd8','#0aa3b5','#e0568f','#c86a1b'];
 const P=['','Low','Medium','High'],R={day:'Every day',work:'Weekdays',week:'Every week',month:'Every month',year:'Every year'};
-let tasks=new Map(),cats=base.map((n,i)=>({n,c:pal[i]})),store=null,ready=false,view='today',day,month,editing=null,cur=null,subs=[],links=[],crow=[],catBack=null,saver=null,toastFn=null,tt;
+let tasks=new Map(),cats=base.map((n,i)=>({n,c:pal[i]})),store=null,ready=false,view='all',day,month,editing=null,cur=null,subs=[],links=[],crow=[],catBack=null,saver=null,toastFn=null,tt;
 try{const v=localStorage.getItem('todo-view2');if(['today','next','all','cal','done'].includes(v))view=v;$('sort').value=localStorage.getItem('todo-sort')||'due'}catch{}
 if(!$('sort').value)$('sort').value='due';
 const keep=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
@@ -180,7 +182,7 @@ function draw(){
  const key=t=>(t.due||'9')+(t.time||'99'),cmp={due:(a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:b.pri-a.pri||a.created-b.created,pri:(a,b)=>b.pri-a.pri||(key(a)<key(b)?-1:1),new:(a,b)=>b.created-a.created,az:(a,b)=>a.title.localeCompare(b.title)}[so];
  const L=open.filter(pass).sort(cmp),wk=plus(7);let h='';
  $('filt').hidden=view==='trash';
- if(view==='today')h=group('Overdue',L.filter(t=>t.due&&t.due<today),'<button data-a="late">Move all to today</button>')+group('Today',L.filter(t=>t.due===today))||(filt?'':none('Nothing due today','Add a task above, or look in Upcoming.'));
+ if(view==='today')h=group('Overdue',L.filter(t=>t.due&&t.due<today),'<button data-a="late">Move all to today</button>')+group('Today',L.filter(t=>t.due===today))||(filt?'':none('Nothing due today',open.length?`You have ${open.length} other open ${open.length===1?'task':'tasks'}.<br><button data-a="all" class="save" style="margin-top:12px">Show all tasks</button>`:'Add a task above.'));
  if(view==='next'){const f=L.filter(t=>t.due>today),days=[...new Set(f.filter(t=>t.due<=wk).map(t=>t.due))].sort();h=days.map(d=>group(nice(d),f.filter(t=>t.due===d))).join('')+group('Later',f.filter(t=>t.due>wk))||(filt?'':none('Nothing coming up','Tasks with a future date show here.'))}
  if(view==='all')h=(so==='due'?group('Overdue',L.filter(t=>t.due&&t.due<today),'<button data-a="late">Move all to today</button>')+group('Today',L.filter(t=>t.due===today))+group('Next 7 days',L.filter(t=>t.due>today&&t.due<=wk))+group('Later',L.filter(t=>t.due>wk))+group('No date',L.filter(t=>!t.due)):group('All open tasks',L))||(filt?'':none('Your list is clear','Add your first task above.'));
  if(view==='done'){const D=live.filter(t=>t.done&&pass(t)).sort((a,b)=>b.doneAt-a.doneAt),n=D.filter(t=>t.doneAt&&iso(new Date(t.doneAt))===today),b='<button data-a="clear">Clear finished</button>';h=group('Finished today',n,b)+group('Earlier',D.filter(t=>!n.includes(t)),n.length?'':b)||(filt?'':none('Nothing finished yet','Tasks you tick off show here.'))}
@@ -239,7 +241,7 @@ const go=v=>{view=v;if(v!=='trash')keep('todo-view2',v);draw()};
 document.querySelector('nav').onclick=e=>{if(e.target.dataset.v)go(e.target.dataset.v)};
 $('find').oninput=$('f-cat').onchange=$('f-pri').onchange=draw;$('sort').onchange=()=>{keep('todo-sort',$('sort').value);draw()};
 const shift=n=>{const[y,m]=month.split('-').map(Number);month=iso(new Date(y,m-1+n,1)).slice(0,7);day=month===plus(0).slice(0,7)?plus(0):month+'-01';draw()};
-const acts={late:()=>{const l=[...tasks.values()].filter(t=>!t.trash&&!t.done&&t.due&&t.due<plus(0));undoable(l.length+' moved to today',l.map(t=>[t.id,{...t,due:plus(0)}]))},
+const acts={all:()=>go('all'),late:()=>{const l=[...tasks.values()].filter(t=>!t.trash&&!t.done&&t.due&&t.due<plus(0));undoable(l.length+' moved to today',l.map(t=>[t.id,{...t,due:plus(0)}]))},
  clear:()=>{const l=[...tasks.values()].filter(t=>!t.trash&&t.done);undoable(l.length+' moved to trash',l.map(t=>[t.id,{...t,trash:Date.now()}]))},
  empty:()=>{const l=[...tasks.values()].filter(t=>t.trash);undoable(l.length+' deleted for good',l.map(t=>[t.id,null]))},
  prev:()=>shift(-1),nextm:()=>shift(1),now:()=>{day=plus(0);month=day.slice(0,7);draw()},onday:()=>openEd(blank({due:day,category:$('f-cat').value||'Personal'}))};
@@ -304,11 +306,12 @@ function fire(){const root=fs.collection('users').doc(user.uid),spot=p=>{const[c
  // Writes apply at once and Firebase sends them when there is a connection, so these don't wait for the server.
  return{set:async(p,d)=>{spot(p).set(d).catch(fail)},del:async p=>{spot(p).delete().catch(fail)},sub:(c,f,bad)=>{if(c==='settings')setKnown=false;let told=false;root.collection(c).onSnapshot({includeMetadataChanges:true},s=>{const m=s.metadata;if(c==='tasks'){pend=m.hasPendingWrites;cached=m.fromCache;status()}
   if(!told&&m.fromCache&&!s.docs.length&&navigator.onLine)return;if(c==='settings')setKnown=true;if(!told||s.docChanges().length){told=true;f(s.docs.map(d=>[d.id,d.data()]))}},e=>{syncBad=e.code==='permission-denied'?'Your tasks could not be opened. The security rules may not be published yet.':'Your tasks could not be loaded.';status();bad?.()})}}}
-function status(){const on=!!user;$('acct').hidden=!DEMO&&!on&&(!!window.claude?.use);$('acct-t').textContent=on?(user.displayName||user.email||'Account').split(' ')[0]:'Sign in';$('dot').hidden=!on;$('am-out').hidden=on;$('am-in').hidden=!on;if(!on)return;
+$('solo-b').onclick=()=>$('acct').click();
+function status(){const on=!!user;$('solo').hidden=on||DEMO||!CAN||!!window.claude?.use;$('acct').hidden=!DEMO&&!on&&(!!window.claude?.use);$('acct-t').textContent=on?(user.displayName||user.email||'Account').split(' ')[0]:'Sign in';$('dot').hidden=!on;$('am-out').hidden=on;$('am-in').hidden=!on;if(!on)return;
  const off=!navigator.onLine;$('dot').className=syncBad?'bad':off||pend||cached?'wait':'';$('am-name').textContent=user.displayName||'Signed in';$('am-mail').textContent=user.email||'';
- $('am-sync').textContent=syncBad||(off?(pend?'You are offline. Your changes will sync when you reconnect.':'You are offline. Showing your saved tasks.'):pend||cached?'Syncing':'All changes are saved to your account.');$('acct').setAttribute('aria-label','Account. '+$('am-sync').textContent);if(!cached&&!offered){offered=true;setTimeout(offerMove,400)}}
+ $('am-sync').textContent=syncBad||(off?(pend?'You are offline. Your changes will sync when you reconnect.':'You are offline. Showing your saved tasks.'):pend||cached?'Syncing':'All changes are saved to your account. '+[...tasks.values()].filter(t=>!t.trash).length+' tasks in total.');$('acct').setAttribute('aria-label','Account. '+$('am-sync').textContent);if(!cached&&!offered){offered=true;setTimeout(offerMove,400)}}
 addEventListener('online',()=>status());addEventListener('offline',()=>status());
-$('acct').onclick=()=>{sure(null);if(DEMO)$('am-msg').textContent='Google sign-in works in the finished app on your website, not in this draft.';else if(!CAN)$('am-msg').textContent='Google sign-in is not set up yet. Until then, your tasks are kept on this device. The steps are in SETUP.md in the repository.';document.querySelectorAll('#am .signin').forEach(b=>b.hidden=DEMO||!CAN);status();$('am').showModal()};
+$('acct').onclick=()=>{sure(null);status();if(DEMO)$('am-msg').textContent='Google sign-in works in the finished app on your website, not in this draft.';else if(!CAN)$('am-msg').textContent='Google sign-in is not set up yet. Until then, your tasks are kept on this device. The steps are in SETUP.md in the repository.';document.querySelectorAll('#am .signin').forEach(b=>b.hidden=DEMO||!CAN);status();$('am').showModal()};
 const errs={'auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site, then try again.','auth/unauthorized-domain':'This web address is not allowed to sign in yet. Add it in Firebase under Authentication, Settings, Authorized domains.','auth/operation-not-allowed':'Google sign-in is not turned on in Firebase yet.','auth/network-request-failed':'You need an internet connection to sign in.','auth/web-storage-unsupported':'This browser is blocking the storage that sign-in needs.'};
 async function signIn(){if(!auth)return say(navigator.onLine?'Sign-in is still loading. Try again in a moment.':'You need an internet connection to sign in.');
  if(/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|MicroMessenger|Viber|Twitter|TikTok|musical_ly|Snapchat/i.test(navigator.userAgent))return say('Google does not allow sign-in inside this app. Open this page in Chrome or Safari instead.');
