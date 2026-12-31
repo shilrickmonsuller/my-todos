@@ -1,12 +1,11 @@
 /* My to-dos: settings for Google accounts and syncing.
-   Follow SETUP.md, then paste your four Firebase values between the quotes.
-   While these say PASTE, the app works without accounts and keeps tasks on the device.
+   They connect the app to the Firebase project my-to-dos-8f626. SETUP.md has the steps.
    These values are not secret. firestore.rules is what protects people's tasks. */
 window.TODO_CONFIG = {
   firebase: {
-    apiKey: "PASTE-API-KEY",
-    authDomain: "PASTE-AUTH-DOMAIN",
-    projectId: "PASTE-PROJECT-ID",
-    appId: "PASTE-APP-ID"
+    apiKey: "AIzaSyB_j8Q45rB_8kzlmuB5lgF9qSwcu1dCBNk",
+    authDomain: "my-to-dos-8f626.firebaseapp.com",
+    projectId: "my-to-dos-8f626",
+    appId: "1:766277432009:web:c9b160781885a863be5318"
   }
 };
