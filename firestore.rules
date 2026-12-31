@@ -22,9 +22,14 @@ service cloud.firestore {
     }
     match /users/{uid}/settings/{name} {
       allow read, delete: if isMe(uid);
-      allow create, update: if isMe(uid) && name == 'app'
-        && request.resource.data.keys().hasOnly(['cats'])
-        && request.resource.data.cats is list && request.resource.data.cats.size() <= 100;
+      allow create, update: if isMe(uid) && (
+        (name == 'app'
+          && request.resource.data.keys().hasOnly(['cats'])
+          && request.resource.data.cats is list && request.resource.data.cats.size() <= 100)
+        || (name == 'avatar'
+          && request.resource.data.keys().hasOnly(['k', 'v'])
+          && request.resource.data.k in ['a', 'g', 'i']
+          && request.resource.data.v is list && request.resource.data.v.size() <= 20));
     }
     // Everything else is refused.
   }

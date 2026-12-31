@@ -11,6 +11,9 @@ A to-do list that syncs across devices with a Google account. It works offline a
 - Routines, start and end times, and people labels
 - Due dates and times, repeats, priorities, projects, subtasks, notes and links
 - Search, filters, sorting, undo, trash, backup and restore
+- File uploads to your own Google Drive, plus notes and links on each task
+- Avatar maker for your profile picture
+- Optional connector so Claude can add and update your tasks (see [CLAUDE-SETUP.md](CLAUDE-SETUP.md))
 - Offline use, installable app, keyboard shortcuts
 - Sign out, and delete account with all its data
 
@@ -26,5 +29,6 @@ Follow [SETUP.md](SETUP.md).
 | `config.js` | Your Firebase settings |
 | `firestore.rules` | Security rules that keep each person's tasks private to them |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and installing |
+| `claude-connector/worker.js` | Optional Claude connector for Cloudflare Workers |
 | `vendor/` | Firebase 10.14.1 libraries |
 | `privacy.html` | Privacy page |
