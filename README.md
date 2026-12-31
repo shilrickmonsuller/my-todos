@@ -1,25 +1,28 @@
 # My to-dos
 
-A personal to-do list in a single HTML file. No build step and no dependencies to install.
+A to-do list that syncs across devices with a Google account. It works offline and installs on phones and computers. Plain HTML and JavaScript, with no build step.
 
 ## Features
 
-- Tasks with a category, due date, note and star
-- Subtasks with their own checkboxes and a progress count
-- Links and references on each task, with optional names
-- Groups for overdue, today, the next 7 days, later and no date
-- Search, category filters, and undo for ticks and deletes
-- Light and dark themes, and a layout that fits phones
+- Google account sign-in with live syncing (Firebase Authentication and Cloud Firestore)
+- Works without an account too, and can move those tasks into an account later
+- Today, Upcoming, All, Calendar and Done views, with a daily progress bar
+- Due dates and times, repeats, priorities, categories, subtasks, notes and links
+- Search, filters, sorting, undo, trash, backup and restore
+- Offline use, installable app, light and dark themes, keyboard shortcuts
+- Sign out, and delete account with all its data
 
-## Run it
+## Set it up
 
-Open `index.html` in a browser.
+Follow [SETUP.md](SETUP.md).
 
-To host it on GitHub Pages, go to **Settings > Pages**, choose **Deploy from a branch**, then select `main` and `/ (root)`. On a free GitHub plan the repository must be public for this.
+## Files
 
-## Where tasks are saved
-
-- **Opened from this repository or GitHub Pages:** in that browser only, using `localStorage`. Tasks do not sync between devices, and clearing the site's data deletes them.
-- **Opened as a Claude artifact:** in the artifact's own database.
-
-The two lists are separate. No tasks are stored in this repository.
+| File | What it does |
+|---|---|
+| `index.html` | The whole app |
+| `config.js` | Your Firebase settings |
+| `firestore.rules` | Security rules that keep each person's tasks private to them |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and installing |
+| `vendor/` | Firebase 10.14.1 libraries |
+| `privacy.html` | Privacy page |

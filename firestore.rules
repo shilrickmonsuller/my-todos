@@ -1,0 +1,30 @@
+rules_version = '2';
+// My to-dos: each person can read and change only their own tasks and settings.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isMe(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    function goodTask(t) {
+      return t.keys().hasOnly(['title', 'category', 'due', 'time', 'repeat', 'anchor', 'pri', 'note',
+          'subs', 'links', 'done', 'doneAt', 'created', 'trash'])
+        && t.title is string && t.title.size() > 0 && t.title.size() <= 300
+        && t.category is string && t.category.size() <= 40
+        && t.note is string && t.note.size() <= 5000
+        && t.subs is list && t.subs.size() <= 101
+        && t.links is list && t.links.size() <= 31
+        && t.done is bool;
+    }
+
+    match /users/{uid}/tasks/{taskId} {
+      allow read, delete: if isMe(uid);
+      allow create, update: if isMe(uid) && goodTask(request.resource.data);
+    }
+    match /users/{uid}/settings/{name} {
+      allow read, delete: if isMe(uid);
+      allow create, update: if isMe(uid) && name == 'app'
+        && request.resource.data.keys().hasOnly(['cats'])
+        && request.resource.data.cats is list && request.resource.data.cats.size() <= 100;
+    }
+    // Everything else is refused.
+  }
+}
